@@ -1,0 +1,790 @@
+/* ===============================================
+   OSINT INDIA — Intelligence Command Center
+   Unified Design System v3
+   =============================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+    /* CORE PALETTE */
+    --bg-deep: #0a0e17;
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-card: rgba(22, 27, 34, 0.85);
+    --bg-card-hover: rgba(33, 38, 45, 0.95);
+    --bg-glass: rgba(13, 17, 23, 0.6);
+
+    /* NEON ACCENTS — Terminal green from military UI */
+    --accent-green: #00ff41;
+    --neon-cyan: #00f0ff;
+    --neon-red: #ff3333;
+    --neon-amber: #ffaa00;
+    --neon-purple: #a855f7;
+    --neon-green: #00e676;
+
+    /* DIMS */
+    --cyan-dim: rgba(0, 240, 255, 0.12);
+    --red-dim: rgba(255, 51, 51, 0.12);
+    --amber-dim: rgba(255, 170, 0, 0.12);
+    --green-dim: rgba(0, 255, 65, 0.12);
+    --purple-dim: rgba(168, 85, 247, 0.12);
+
+    /* TEXT */
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-muted: #484f58;
+
+    /* BORDERS */
+    --border: rgba(48, 54, 61, 0.8);
+    --border-hover: rgba(139, 148, 158, 0.4);
+
+    /* SPACING */
+    --header-h: 52px;
+    --footer-h: 36px;
+    --radius: 8px;
+    --radius-sm: 4px;
+    --gap: 16px;
+}
+
+
+/* ========================================
+   1. GLOBAL RESET
+   ======================================== */
+
+.stApp,
+.stApp>header,
+[data-testid="stAppViewContainer"],
+[data-testid="stAppViewBlockContainer"] {
+    background: var(--bg-deep) !important;
+    color: var(--text-primary) !important;
+    font-family: 'Inter', -apple-system, sans-serif !important;
+}
+
+/* Force ALL text light */
+.stApp p,
+.stApp li,
+.stApp span,
+.stApp label,
+.stApp .stMarkdown,
+.stApp .stText,
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stWidgetLabel"] label,
+[data-testid="stWidgetLabel"] p,
+details summary span {
+    color: var(--text-primary) !important;
+}
+
+.stApp .stCaption,
+.stApp small {
+    color: var(--text-secondary) !important;
+}
+
+/* Hide Streamlit chrome */
+#MainMenu {
+    visibility: hidden !important;
+}
+
+footer {
+    visibility: hidden !important;
+}
+
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 0 !important;
+}
+
+.main .block-container {
+    padding-top: 4px;
+    padding-bottom: calc(var(--footer-h) + var(--gap));
+    max-width: 1440px;
+}
+
+/* CRITICAL: Allow sticky to work by fixing ancestor overflow */
+.main,
+[data-testid="stAppViewContainer"],
+[data-testid="stAppViewBlockContainer"],
+.stMainBlockContainer,
+section.main>div {
+    overflow: visible !important;
+}
+
+
+/* ========================================
+   2. FIXED HEADER — ABOVE EVERYTHING
+   ======================================== */
+
+.command-bar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 99999 !important;
+    height: var(--header-h) !important;
+    background: linear-gradient(90deg, #0a0e17 0%, #161b22 100%) !important;
+    border-bottom: 2px solid var(--accent-green) !important;
+    box-shadow: 0 0 20px rgba(0, 255, 65, 0.15), 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 24px !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    width: 100vw !important;
+    box-sizing: border-box !important;
+}
+
+/* Animated scanning line on top */
+.command-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            var(--accent-green) 30%,
+            var(--neon-cyan) 50%,
+            var(--accent-green) 70%,
+            transparent 100%);
+    background-size: 200% 100%;
+    animation: scan-line 3s linear infinite;
+}
+
+@keyframes scan-line {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.command-bar-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--accent-green);
+    text-shadow: 0 0 8px rgba(0, 255, 65, 0.4);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    text-transform: uppercase;
+}
+
+.command-bar-title .shield-icon {
+    font-size: 1.1rem;
+}
+
+.status-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 0 !important;
+}
+
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(0, 255, 65, 0.06);
+    border: 1px solid rgba(0, 255, 65, 0.2);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.stat-value-large {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent-green);
+    text-shadow: 0 0 6px rgba(0, 255, 65, 0.3);
+}
+
+/* Spacer below fixed header — tight, no excess gap */
+.header-spacer {
+    height: var(--header-h);
+}
+
+
+/* ========================================
+   3. SIDEBAR — PUSHED BELOW HEADER
+   ======================================== */
+
+section[data-testid="stSidebar"] {
+    background: var(--bg-primary) !important;
+    border-right: 1px solid var(--border) !important;
+    top: var(--header-h) !important;
+    height: calc(100vh - var(--header-h) - var(--footer-h)) !important;
+    z-index: 999 !important;
+}
+
+section[data-testid="stSidebar"]>div {
+    background: var(--bg-primary) !important;
+    padding-top: var(--gap) !important;
+}
+
+section[data-testid="stSidebar"] * {
+    color: var(--text-primary) !important;
+}
+
+section[data-testid="stSidebar"] .stMarkdown h1,
+section[data-testid="stSidebar"] .stMarkdown h2,
+section[data-testid="stSidebar"] .stMarkdown h3 {
+    color: var(--accent-green) !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 5px rgba(0, 255, 65, 0.3);
+}
+
+section[data-testid="stSidebar"] [data-baseweb="select"],
+section[data-testid="stSidebar"] input,
+section[data-testid="stSidebar"] [data-baseweb="slider"] {
+    background: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border) !important;
+}
+
+section[data-testid="stSidebar"] [data-baseweb="tag"] {
+    background: var(--green-dim) !important;
+    color: var(--accent-green) !important;
+    border: 1px solid rgba(0, 255, 65, 0.3) !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stExpander"] {
+    background: var(--bg-secondary) !important;
+    border: 1px solid var(--border) !important;
+}
+
+
+/* ========================================
+   4. STICKY TABS — BELOW HEADER
+   ======================================== */
+
+.stTabs [data-baseweb="tab-list"] {
+    background: var(--bg-primary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 0 !important;
+    padding: 0 12px !important;
+    gap: 0 !important;
+    position: sticky !important;
+    top: var(--header-h) !important;
+    z-index: 998 !important;
+    margin: 0 -1rem !important;
+    padding: 0 1rem !important;
+}
+
+.stTabs [data-baseweb="tab"] {
+    color: var(--text-muted) !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-weight: 500;
+    font-size: 0.78rem;
+    padding: 10px 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+}
+
+.stTabs [data-baseweb="tab"]:hover {
+    color: var(--text-primary) !important;
+    background: rgba(0, 255, 65, 0.04) !important;
+}
+
+.stTabs [aria-selected="true"] {
+    color: var(--accent-green) !important;
+    border-bottom-color: var(--accent-green) !important;
+    text-shadow: 0 0 8px rgba(0, 255, 65, 0.3);
+}
+
+.stTabs [data-baseweb="tab-highlight"] {
+    background-color: var(--accent-green) !important;
+}
+
+
+/* ========================================
+   5. FIXED FOOTER
+   ======================================== */
+
+.cyber-footer {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 99998 !important;
+    height: var(--footer-h) !important;
+    background: linear-gradient(90deg, #0a0e17, #161b22) !important;
+    border-top: 1px solid var(--border) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.65rem !important;
+    color: var(--text-muted) !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    padding: 0 24px !important;
+}
+
+
+/* ========================================
+   6. VITAL CARDS (SITREP top row)
+   ======================================== */
+
+.vital-card {
+    background: rgba(10, 14, 23, 0.9);
+    border: 1px solid var(--accent-green);
+    border-radius: 0;
+    padding: 20px 16px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.vital-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent-green);
+    opacity: 0.3;
+}
+
+.vital-card:hover {
+    box-shadow: 0 0 20px rgba(0, 255, 65, 0.15);
+    border-color: var(--accent-green);
+}
+
+.vital-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+    text-shadow: 0 0 10px currentColor;
+}
+
+.vital-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--text-muted) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+}
+
+
+/* ========================================
+   7. SECTION HEADERS
+   ======================================== */
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: var(--gap) 0 12px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-header h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent-green) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0;
+}
+
+.section-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--accent-green);
+    background: var(--green-dim);
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 255, 65, 0.3);
+}
+
+
+/* ========================================
+   8. INCIDENT RADIO SELECTION
+   ======================================== */
+
+.stRadio>div {
+    gap: 6px !important;
+}
+
+.stRadio label {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    padding: 10px 14px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    color: var(--text-primary) !important;
+    min-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    font-size: 0.8rem !important;
+}
+
+/* Hide default radio circles */
+.stRadio label>div:first-child {
+    display: none !important;
+}
+
+.stRadio label:hover {
+    border-color: var(--accent-green) !important;
+    background: var(--green-dim) !important;
+}
+
+.stRadio label[data-checked="true"],
+.stRadio label:has(input:checked) {
+    border-color: var(--accent-green) !important;
+    border-left: 3px solid var(--accent-green) !important;
+    background: var(--green-dim) !important;
+    box-shadow: 0 0 12px rgba(0, 255, 65, 0.1);
+}
+
+
+/* ========================================
+   9. INTEL FEED EXPANDERS
+   ======================================== */
+
+[data-testid="stExpander"] {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    margin-bottom: 8px !important;
+    transition: all 0.2s ease !important;
+    overflow: hidden;
+}
+
+[data-testid="stExpander"]:hover {
+    border-color: var(--border-hover) !important;
+}
+
+[data-testid="stExpander"]:has(details[open]) {
+    border-color: var(--accent-green) !important;
+    box-shadow: 0 0 15px rgba(0, 255, 65, 0.08) !important;
+}
+
+[data-testid="stExpander"] summary {
+    color: var(--text-primary) !important;
+    padding: 10px 14px !important;
+    font-size: 0.82rem !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+[data-testid="stExpander"]>div[data-testid="stExpanderDetails"] {
+    border-top: 1px solid var(--border) !important;
+    padding: 12px 14px !important;
+}
+
+
+/* ========================================
+   10. METRICS (Streamlit overrides)
+   ======================================== */
+
+[data-testid="stMetricValue"] {
+    font-family: 'JetBrains Mono', monospace !important;
+    color: var(--accent-green) !important;
+    font-weight: 700 !important;
+    text-shadow: 0 0 6px rgba(0, 255, 65, 0.3);
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--text-secondary) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+[data-testid="stMetric"] {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    padding: 14px !important;
+}
+
+
+/* ========================================
+   11. SCORE PILLS & BADGES
+   ======================================== */
+
+.score-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 3px;
+    min-width: 50px;
+}
+
+.score-pill.critical {
+    background: var(--red-dim);
+    color: var(--neon-red);
+    border: 1px solid rgba(255, 51, 51, 0.4);
+}
+
+.score-pill.high {
+    background: var(--amber-dim);
+    color: var(--neon-amber);
+    border: 1px solid rgba(255, 170, 0, 0.4);
+}
+
+.score-pill.medium {
+    background: var(--cyan-dim);
+    color: var(--neon-cyan);
+    border: 1px solid rgba(0, 240, 255, 0.4);
+}
+
+.score-pill.low {
+    background: rgba(72, 79, 88, 0.2);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+}
+
+.source-count-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: var(--bg-glass);
+    color: var(--text-secondary) !important;
+    border: 1px solid var(--border);
+}
+
+
+/* ========================================
+   12. XAI PANELS
+   ======================================== */
+
+.xai-panel {
+    background: rgba(10, 14, 23, 0.9);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-left: 3px solid var(--neon-purple);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin: 12px 0;
+}
+
+.xai-title {
+    color: var(--neon-purple) !important;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.xai-body {
+    color: var(--text-primary) !important;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.xai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.62rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--purple-dim);
+    color: var(--neon-purple) !important;
+    border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+
+/* ========================================
+   13. GLASS CARDS
+   ======================================== */
+
+.glass-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: all 0.25s ease;
+}
+
+.glass-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-hover);
+}
+
+
+/* ========================================
+   14. BUTTONS
+   ======================================== */
+
+.stButton>button {
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    color: var(--text-primary) !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.75rem !important;
+    transition: all 0.2s !important;
+}
+
+.stButton>button:hover {
+    border-color: var(--accent-green) !important;
+    box-shadow: 0 0 10px rgba(0, 255, 65, 0.15) !important;
+    color: var(--accent-green) !important;
+}
+
+
+/* ========================================
+   15. PROGRESS BARS
+   ======================================== */
+
+.stProgress>div>div {
+    background: var(--bg-secondary) !important;
+    border-radius: 2px !important;
+}
+
+.stProgress>div>div>div {
+    background: linear-gradient(90deg, var(--accent-green), var(--neon-cyan)) !important;
+    border-radius: 2px !important;
+}
+
+
+/* ========================================
+   16. EMPTY STATES & MISC
+   ======================================== */
+
+.empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted) !important;
+}
+
+.empty-state .empty-icon {
+    font-size: 2.5rem;
+    margin-bottom: 16px;
+    opacity: 0.4;
+}
+
+.map-container {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+
+/* Alerts */
+.stAlert>div {
+    color: var(--text-primary) !important;
+    background: var(--bg-card) !important;
+    border: 1px solid var(--border) !important;
+}
+
+/* Selectbox */
+[data-baseweb="select"] {
+    background: var(--bg-secondary) !important;
+}
+
+[data-baseweb="select"] * {
+    color: var(--text-primary) !important;
+}
+
+/* Dataframe */
+.stDataFrame {
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+}
+
+
+/* ========================================
+   17. ONLINE DOT ANIMATION
+   ======================================== */
+
+@keyframes pulse-dot {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(0.7);
+        opacity: 0.4;
+    }
+}
+
+.online-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--accent-green);
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 8px var(--accent-green);
+    animation: pulse-dot 2s ease-in-out infinite;
+}
+
+
+/* ========================================
+   18. SCROLLBAR
+   ======================================== */
+
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-deep);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--text-muted);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+}
+
+
+/* ========================================
+   19. RESPONSIVE PAGINATION
+   ======================================== */
+
+.pagination-bar {
+    text-align: center;
+    padding: 8px 0;
+}
+
+.page-indicator {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted) !important;
+}

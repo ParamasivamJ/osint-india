@@ -1,0 +1,34 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Environment
+.env
+
+# Database Data (Docker Volumes)
+data/
+mongo_data/
+redis_data/
+qdrant_data/
+tests/
+
+# Logs and Temporary Testing Data
+logs/
+*.log
+*.json
+!config/*.json
+!package.json
+celerybeat-schedule.*
+
+# Test UI
+frontend/
+debug/
+docs/
+
+# IDE files
+.vscode/
+.cursor/

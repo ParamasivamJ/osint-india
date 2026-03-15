@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSINT INTELLIGENCE ANALYSIS PLATFORM</title>
+
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+
+    <!-- Custom Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #060a14;
+            --bg-primary: #0b1120;
+            --bg-secondary: #0f172a;
+            --bg-card: rgba(15, 23, 42, 0.7);
+            --bg-card-hover: rgba(30, 41, 59, 0.85);
+            --bg-glass: rgba(15, 23, 42, 0.45);
+
+            --accent-green: hsl(151, 100%, 45%);
+            --accent-amber: hsl(43, 100%, 50%);
+            --accent-red: hsl(348, 100%, 58%);
+            --neon-cyan: hsl(180, 100%, 50%);
+            --neon-purple: hsl(271, 91%, 65%);
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-color: rgba(148, 163, 184, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 0.1) 0, transparent 50%);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .intelligence-header {
+            background: rgba(6, 10, 20, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+
+        .intelligence-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple), var(--neon-cyan));
+            background-size: 200% 100%;
+            animation: gradient-scan 4s linear infinite;
+        }
+
+        @keyframes gradient-scan {
+            0% {
+                background-position: 0% 0%;
+            }
+
+            100% {
+                background-position: 200% 0%;
+            }
+        }
+
+        .terminal-text {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px hsla(180, 100%, 50%, 0.3);
+        }
+
+        .threat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .threat-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(148, 163, 184, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .threat-card.critical {
+            border-left: 4px solid var(--accent-red);
+            box-shadow: inset 4px 0 15px -5px hsla(348, 100%, 58%, 0.2);
+        }
+
+        .intelligence-badge {
+            background: var(--bg-glass);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-box {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .metric-box:hover {
+            border-color: var(--neon-cyan);
+            background: hsla(180, 100%, 50%, 0.02);
+        }
+
+        .metric-value {
+            color: var(--neon-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .classified-banner {
+            display: none;
+            /* Removed for more modern look, header scanning line replaces it */
+        }
+
+        .main-content {
+            margin-top: 70px;
+            display: flex;
+        }
+
+        .sidebar {
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-color);
+            height: calc(100vh - 70px);
+            width: 300px;
+            position: fixed;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .content-area {
+            margin-left: 300px;
+            flex: 1;
+            padding: 32px;
+        }
+
+        .tab-button {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .tab-button:hover,
+        .tab-button.active {
+            background: hsla(180, 100%, 50%, 0.1);
+            color: var(--neon-cyan);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px -5px var(--neon-cyan);
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        #map {
+            height: 500px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            filter: grayscale(1) invert(1) contrast(1.2) brightness(0.8);
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            background: var(--accent-green);
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse-dot 2s infinite;
+        }
+
+        .filter-input {
+            background: var(--bg-deep);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: 6px;
+            width: 100%;
+            margin-bottom: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .filter-input:focus {
+            border-color: var(--neon-cyan);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Classified Banner -->
+    <div class="classified-banner">
+        🛡️ CLASSIFIED - OSINT INTELLIGENCE PLATFORM - AUTHORIZED PERSONNEL ONLY
+    </div>
+
+    <!-- Intelligence Header -->
+    <header class="intelligence-header">
+        <div class="px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold terminal-text mb-2">
+                        🔍 OSINT INTELLIGENCE ANALYSIS PLATFORM
+                    </h1>
+                    <p class="text-sm text-gray-400 uppercase tracking-wide">
+                        Real-time Threat Intelligence & Situational Awareness
+                    </p>
+                </div>
+                <div class="text-right">
+                    <div class="terminal-text text-lg" id="current-time">
+                        LOADING...
+                    </div>
+                    <div class="text-xs text-green-400 mt-1">
+                        <span class="status-indicator">
+                            <span class="status-dot status-online"></span>
+                            SYSTEM ONLINE
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-content">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-green-400 mb-4 uppercase tracking-wide">Intelligence Filters</h3>
+
+                <!-- Threat Level Filter -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Threat Level</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" checked>
+                            <span class="threat-indicator critical"></span>
+                            Critical
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" checked>
+                            <span class="threat-indicator high"></span>
+                            High
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2" checked>
+                            <span class="threat-indicator medium"></span>
+                            Medium
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="mr-2">
+                            <span class="threat-indicator low"></span>
+                            Low
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Source Filter -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Intel Sources</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center"><input type="checkbox" class="mr-2" checked> 📡 SIGINT</label>
+                        <label class="flex items-center"><input type="checkbox" class="mr-2" checked> 🕵️ HUMINT</label>
+                        <label class="flex items-center"><input type="checkbox" class="mr-2" checked> 📸 IMINT</label>
+                        <label class="flex items-center"><input type="checkbox" class="mr-2" checked> 🌐 OSINT</label>
+                        <label class="flex items-center"><input type="checkbox" class="mr-2"> 📊 FININT</label>
+                    </div>
+                </div>
+
+                <!-- Geographic Filter -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Region</label>
+                    <select class="filter-input">
+                        <option>Global</option>
+                        <option>APAC</option>
+                        <option>EMEA</option>
+                        <option>Americas</option>
+                        <option>South Asia</option>
+                    </select>
+                </div>
+
+                <!-- Time Filter -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Time Range</label>
+                    <select class="filter-input">
+                        <option>Last 24 Hours</option>
+                        <option>Last 7 Days</option>
+                        <option>Last 30 Days</option>
+                        <option>Custom Range</option>
+                    </select>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="mb-6">
+                    <h4 class="text-sm font-medium text-gray-300 mb-2">Quick Actions</h4>
+                    <button class="w-full bg-green-600 hover:bg-green-500 text-white py-2 px-4 rounded mb-2 text-sm">
+                        🚨 Generate Alert
+                    </button>
+                    <button class="w-full bg-gray-600 hover:bg-gray-500 text-white py-2 px-4 rounded mb-2 text-sm">
+                        📊 Export Report
+                    </button>
+                    <button class="w-full bg-red-600 hover:bg-red-500 text-white py-2 px-4 rounded text-sm">
+                        🔄 Refresh Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="border-t border-gray-600 pt-4">
+                <h4 class="text-sm font-medium text-gray-300 mb-3 uppercase tracking-wide">System Status</h4>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between">
+                        <span>Data Ingestion:</span>
+                        <span class="text-green-400">● Active</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>AI Processing:</span>
+                        <span class="text-green-400">● Online</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Threat Detection:</span>
+                        <span class="text-green-400">● Armed</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Last Update:</span>
+                        <span class="terminal-text" id="last-update">--:--:--</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="content-area">
+            <!-- Tab Navigation -->
+            <div class="mb-6">
+                <div class="flex flex-wrap gap-2">
+                    <button class="tab-button active" onclick="showTab('threat-assessment')">
+                        🎯 Threat Assessment
+                    </button>
+                    <button class="tab-button" onclick="showTab('intelligence-feed')">
+                        📡 Intelligence Feed
+                    </button>
+                    <button class="tab-button" onclick="showTab('geographic-analysis')">
+                        🌍 Geographic Analysis
+                    </button>
+                    <button class="tab-button" onclick="showTab('situational-awareness')">
+                        📊 Situational Awareness
+                    </button>
+                    <button class="tab-button" onclick="showTab('intelligence-summary')">
+                        📋 Intelligence Summary
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Content -->
+            <div id="threat-assessment" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <!-- Threat Level Indicator -->
+                    <div class="metric-box">
+                        <div class="text-sm text-gray-400 mb-2">CURRENT THREAT LEVEL</div>
+                        <div class="text-4xl mb-2">🚨</div>
+                        <div class="text-xl font-bold text-red-400">HIGH</div>
+                        <div class="text-xs text-gray-500 mt-2">Confidence: 87%</div>
+                    </div>
+
+                    <!-- Active Threats -->
+                    <div class="metric-box">
+                        <div class="text-sm text-gray-400 mb-2">ACTIVE THREATS</div>
+                        <div class="metric-value">23</div>
+                        <div class="text-xs text-gray-500 mt-2">+5 from last hour</div>
+                    </div>
+
+                    <!-- Intelligence Sources -->
+                    <div class="metric-box">
+                        <div class="text-sm text-gray-400 mb-2">INTEL SOURCES</div>
+                        <div class="metric-value">47</div>
+                        <div class="text-xs text-gray-500 mt-2">All systems operational</div>
+                    </div>
+                </div>
+
+                <!-- Threat Assessment Panel -->
+                <div class="chart-container">
+                    <h3 class="text-lg font-semibold text-green-400 mb-4 uppercase tracking-wide">Real-Time Threat
+                        Assessment</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="text-md font-medium text-gray-300 mb-3">Threat Distribution</h4>
+                            <canvas id="threatChart" width="400" height="200"></canvas>
+                        </div>
+                        <div>
+                            <h4 class="text-md font-medium text-gray-300 mb-3">Threat Timeline</h4>
+                            <canvas id="timelineChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="intelligence-feed" class="tab-content hidden">
+                <h3 class="text-lg font-semibold text-green-400 mb-4 uppercase tracking-wide">Live Intelligence Feed
+                </h3>
+
+                <!-- Sample Intelligence Items -->
+                <div class="space-y-4">
+                    <div class="threat-card critical">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center">
+                                <span class="text-2xl mr-3">🚨</span>
+                                <span class="intelligence-badge">CRITICAL</span>
+                            </div>
+                            <div class="text-right text-sm">
+                                <div class="terminal-text">14:32:15</div>
+                                <div class="text-gray-400">SIGINT</div>
+                            </div>
+                        </div>
+                        <h4 class="text-white font-semibold mb-2">APT Group Conducts Infrastructure Scanning</h4>
+                        <p class="text-gray-300 text-sm mb-3">Advanced persistent threat group observed conducting
+                            systematic scanning of critical infrastructure networks. Indicators suggest preparation for
+                            coordinated cyber attack campaign.</p>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-400">📍 Multiple Global Locations</span>
+                            <span class="text-green-400">Confidence: 92%</span>
+                        </div>
+                    </div>
+
+                    <div class="threat-card high">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center">
+                                <span class="text-2xl mr-3">⚠️</span>
+                                <span class="intelligence-badge" style="background: var(--accent-amber);">HIGH</span>
+                            </div>
+                            <div class="text-right text-sm">
+                                <div class="terminal-text">14:28:42</div>
+                                <div class="text-gray-400">OSINT</div>
+                            </div>
+                        </div>
+                        <h4 class="text-white font-semibold mb-2">Anomalous Network Traffic Detected</h4>
+                        <p class="text-gray-300 text-sm mb-3">Unusual network patterns detected across multiple
+                            government agencies. Potential indicators of ongoing cyber espionage campaign.</p>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-400">📍 Washington D.C., USA</span>
+                            <span class="text-green-400">Confidence: 78%</span>
+                        </div>
+                    </div>
+
+                    <div class="threat-card">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center">
+                                <span class="text-2xl mr-3">⚡</span>
+                                <span class="intelligence-badge" style="background: var(--threat-medium);">MEDIUM</span>
+                            </div>
+                            <div class="text-right text-sm">
+                                <div class="terminal-text">14:15:33</div>
+                                <div class="text-gray-400">HUMINT</div>
+                            </div>
+                        </div>
+                        <h4 class="text-white font-semibold mb-2">Social Media Monitoring Alert</h4>
+                        <p class="text-gray-300 text-sm mb-3">Coordinated social media campaign detected promoting
+                            anti-government sentiment. Bot-like behavior patterns identified.</p>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-400">📍 Eastern Europe</span>
+                            <span class="text-green-400">Confidence: 65%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="geographic-analysis" class="tab-content hidden">
+                <h3 class="text-lg font-semibold text-green-400 mb-4 uppercase tracking-wide">Geographic Threat Analysis
+                </h3>
+                <div class="chart-container">
+                    <div id="map"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                    <div class="metric-box">
+                        <div class="text-sm text-gray-400 mb-2">GEOGRAPHIC COVERAGE</div>
+                        <div class="metric-value">73%</div>
+                        <div class="text-xs text-gray-500 mt-2">Global Monitoring</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="text-sm text-gray-400 mb-2">ACTIVE REGIONS</div>
+                        <div class="metric-value">12</div>
+                        <div class="text-xs text-gray-500 mt-2">High Activity</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="text-sm text-gray-400 mb-2">THREAT DENSITY</div>
+                        <div class="metric-value">2.4</div>
+                        <div class="text-xs text-gray-500 mt-2">Threats per Region</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="situational-awareness" class="tab-content hidden">
+                <h3 class="text-lg font-semibold text-green-400 mb-4 uppercase tracking-wide">Situational Awareness
+                    Dashboard</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="metric-box">
+                        <div class="text-sm text-gray-400 mb-2">INTEL SOURCES</div>
+                        <div class="metric-value">47</div>
+                        <div class="text-xs text-gray-500 mt-2">All Operational</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="text-sm text-gray-400 mb-2">DATA POINTS</div>
+                        <div class="metric-value">1,247</div>
+                        <div class="text-xs text-gray-500 mt-2">Last 24h</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="text-sm text-gray-400 mb-2">PROCESSING RATE</div>
+                        <div class="metric-value">89%</div>
+                        <div class="text-xs text-gray-500 mt-2">Real-time</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="text-sm text-gray-400 mb-2">ACCURACY</div>
+                        <div class="metric-value">94%</div>
+                        <div class="text-xs text-gray-500 mt-2">ML Confidence</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h4 class="text-md font-medium text-gray-300 mb-4">Intelligence Processing Trends</h4>
+                    <canvas id="processingChart" width="800" height="300"></canvas>
+                </div>
+            </div>
+
+            <div id="intelligence-summary" class="tab-content hidden">
+                <h3 class="text-lg font-semibold text-green-400 mb-4 uppercase tracking-wide">Intelligence Summary
+                    Report</h3>
+
+                <div class="chart-container">
+                    <h4 class="text-md font-medium text-gray-300 mb-4">Executive Summary</h4>
+                    <div class="text-gray-300 leading-relaxed">
+                        <p class="mb-4">The current threat landscape indicates elevated risk levels across multiple
+                            domains. Cyber threats remain the primary concern with APT groups conducting active
+                            operations against critical infrastructure. Geopolitical tensions have increased information
+                            gathering activities across multiple regions.</p>
+
+                        <p class="mb-4">Key intelligence indicators suggest preparation for coordinated cyber campaigns
+                            targeting government networks. Social engineering attempts have increased by 34% over the
+                            past week, with spear-phishing campaigns showing sophisticated targeting capabilities.</p>
+
+                        <p>Recommend immediate defensive posture upgrade and enhanced monitoring of critical systems.
+                            Threat actors demonstrate advanced persistence mechanisms and multi-stage attack
+                            capabilities.</p>
+                    </div>
+
+                    <div class="mt-6 pt-6 border-t border-gray-600">
+                        <div class="flex justify-between text-sm text-gray-400">
+                            <span>Classification: CONFIDENTIAL</span>
+                            <span>Distribution: Need-to-Know Basis</span>
+                            <span>Report ID: OSINT-2024-001</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
+            document.getElementById('current-time').textContent = timeString;
+            document.getElementById('last-update').textContent = now.toLocaleTimeString();
+        }
+
+        // Tab switching functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => {
+                tab.classList.add('hidden');
+            });
+
+            // Remove active class from all buttons
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Show selected tab content
+            document.getElementById(tabName).classList.remove('hidden');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+
+            // Initialize charts for specific tabs
+            if (tabName === 'threat-assessment') {
+                initializeThreatCharts();
+            } else if (tabName === 'situational-awareness') {
+                initializeProcessingChart();
+            } else if (tabName === 'geographic-analysis') {
+                initializeMap();
+            }
+        }
+
+        // Initialize threat distribution chart
+        function initializeThreatCharts() {
+            const threatCtx = document.getElementById('threatChart');
+            if (threatCtx && !threatCtx.chart) {
+                threatCtx.chart = new Chart(threatCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Critical', 'High', 'Medium', 'Low'],
+                        datasets: [{
+                            data: [8, 15, 32, 45],
+                            backgroundColor: ['#dc2626', '#ea580c', '#ca8a04', '#16a34a'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: '#e2e8f0' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const timelineCtx = document.getElementById('timelineChart');
+            if (timelineCtx && !timelineCtx.chart) {
+                timelineCtx.chart = new Chart(timelineCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                        datasets: [{
+                            label: 'Threat Activity',
+                            data: [12, 19, 15, 25, 22, 30],
+                            borderColor: '#00ff41',
+                            backgroundColor: 'rgba(0, 255, 65, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                ticks: { color: '#94a3b8' },
+                                grid: { color: '#334155' }
+                            },
+                            x: {
+                                ticks: { color: '#94a3b8' },
+                                grid: { color: '#334155' }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: { color: '#e2e8f0' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize processing chart
+        function initializeProcessingChart() {
+            const ctx = document.getElementById('processingChart');
+            if (ctx && !ctx.chart) {
+                ctx.chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['SIGINT', 'OSINT', 'HUMINT', 'IMINT', 'FININT'],
+                        datasets: [{
+                            label: 'Processed Items',
+                            data: [245, 189, 67, 134, 89],
+                            backgroundColor: [
+                                'rgba(0, 255, 65, 0.8)',
+                                'rgba(255, 170, 0, 0.8)',
+                                'rgba(255, 51, 51, 0.8)',
+                                'rgba(0, 170, 255, 0.8)',
+                                'rgba(136, 136, 136, 0.8)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                ticks: { color: '#94a3b8' },
+                                grid: { color: '#334155' }
+                            },
+                            x: {
+                                ticks: { color: '#94a3b8' },
+                                grid: { color: '#334155' }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: { color: '#e2e8f0' }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize map
+        function initializeMap() {
+            const mapElement = document.getElementById('map');
+            if (mapElement && !mapElement._leaflet_id) {
+                const map = L.map('map').setView([20, 0], 2);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+
+                // Add sample threat markers
+                const threats = [
+                    { lat: 40.7128, lng: -74.0060, intensity: 0.9, level: 'Critical' },
+                    { lat: 51.5074, lng: -0.1278, intensity: 0.7, level: 'High' },
+                    { lat: 35.6762, lng: 139.6503, intensity: 0.5, level: 'Medium' },
+                    { lat: 55.7558, lng: 37.6176, intensity: 0.8, level: 'High' }
+                ];
+
+                threats.forEach(threat => {
+                    const color = threat.level === 'Critical' ? '#ff3333' :
+                        threat.level === 'High' ? '#ffaa00' : '#ca8a04';
+
+                    L.circleMarker([threat.lat, threat.lng], {
+                        radius: 10 + threat.intensity * 10,
+                        fillColor: color,
+                        color: color,
+                        weight: 2,
+                        opacity: 0.8,
+                        fillOpacity: 0.6
+                    }).addTo(map).bindPopup(`
+                        <div style="color: #1a1a1a;">
+                            <strong>Threat Level: ${threat.level}</strong><br>
+                            <strong>Intensity: ${(threat.intensity * 100).toFixed(0)}%</strong><br>
+                            <small>Click for details</small>
+                        </div>
+                    `);
+                });
+            }
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            // Show default tab
+            showTab('threat-assessment');
+
+            // Simulate real-time updates
+            setInterval(() => {
+                // Add random updates here
+                console.log('Intelligence feed updated');
+            }, 30000);
+        });
+    </script>
+</body>
+
+</html>

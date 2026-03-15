@@ -1,0 +1,93 @@
+# OSINT India - System Configuration
+# Production-ready settings for all components
+
+# === Infrastructure ===
+infrastructure:
+  # Redis is now the primary message broker via Streams.
+
+  
+  mongodb:
+    uri: "mongodb://localhost:27017/"
+    database: "osint_india"
+    collections:
+      threat_alerts: "threat_alerts"
+      historical_data: "historical_data"
+  
+  redis:
+    host: "localhost"
+    port: 6379
+    ttl_seconds: 86400  # 24 hours for deduplication
+  
+  qdrant:
+    host: "localhost"
+    port: 6333
+    collection_name: "osint_embeddings"
+
+# === AI Services ===
+ai:
+  embeddings:
+    model: "all-MiniLM-L6-v2"
+    dimension: 384
+  
+  llm:
+    provider: "groq"  # groq, ollama, or openai
+    model: "llama3-70b-8192"
+    api_key_env: "GROQ_API_KEY"  # Set this environment variable
+    temperature: 0.3
+    max_tokens: 500
+  
+  threat_analysis:
+    enable_xai: true
+    enable_rag: true
+    rag_top_k: 3
+    min_threat_score: 3.0
+
+# === Data Sources ===
+sources:
+  rss:
+    enabled: true
+    interval_seconds: 300  # 5 minutes
+    feeds:
+      - name: "BBC World"
+        url: "http://feeds.bbci.co.uk/news/world/rss.xml"
+      - name: "Al Jazeera"
+        url: "https://www.aljazeera.com/xml/rss/all.xml"
+      - name: "Times of India"
+        url: "https://timesofindia.indiatimes.com/rssfeedstopstories.cms"
+      - name: "The Hindu"
+        url: "https://www.thehindu.com/news/national/feeder/default.rss"
+      - name: "The Hacker News"
+        url: "https://feeds.feedburner.com/TheHackersNews"
+      - name: "Threatpost"
+        url: "https://threatpost.com/feed/"
+
+# === Firebase ===
+firebase:
+  credentials_path: "config/firebase_credentials.json"
+  collection_name: "public_feed"
+  min_score_for_sync: 5.0
+
+# === Dashboard ===
+dashboard:
+  streamlit:
+    port: 8501
+    theme: "dark"
+  
+  map:
+    default_zoom: 5
+    default_center: [20.5937, 78.9629]  # India
+
+# === Logging ===
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/osint_system.log"
+  max_bytes: 10485760  # 10MB
+  backup_count: 5
+
+# === Performance ===
+performance:
+  batch_size: 50
+  max_workers: 4
+  kafka_consumer_timeout_ms: 1000
+  mongodb_pool_size: 10

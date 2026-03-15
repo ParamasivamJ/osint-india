@@ -1,0 +1,44 @@
+sources:
+  rss:
+    enabled: true
+    feeds:
+      # ==================== INDIAN FEEDS ====================
+      - "http://www.thehindu.com/news/national/?service=rss"
+      - "http://www.thehindu.com/news/international/south-asia/?service=rss"
+      - "http://zeenews.india.com/rss/india-national-news.xml"
+      - "http://indianexpress.com/section/india/feed/"
+      - "http://timesofindia.indiatimes.com/rssfeeds/2886704.cms"
+      - "http://www.thehindu.com/news/cities/?service=rss"
+
+      # International Security
+      - "http://feeds.bbci.co.uk/news/world/asia/india/rss.xml"
+      - "http://feeds.bbci.co.uk/news/world/rss.xml"
+      - "http://www.aljazeera.com/xml/rss/all.xml"
+
+      # Cybersecurity & Threats
+      - "http://feeds.feedburner.com/TheHackersNews"
+      - "http://threatpost.com/feed/"
+
+      # Disaster & Emergency
+      - "http://gdacs.org/xml/rss.xml"
+
+      # ==================== STANDARD FEEDS ====================
+      # Top Indian Defense Blogs
+      - "https://ajaishukla.com/feeds/posts/default"
+      - "https://bharatkarnad.com/feed"
+      - "https://indiandefencereview.com/feed"
+
+      # Geopolitics & International Affairs
+      - "https://news.un.org/feed/subscribe/en/news/all/rss.xml"
+      - "https://thediplomat.com/feed"
+      - "https://warontherocks.com/feed"
+      - "https://thecipherbrief.com/feed"
+    interval_sec: 600
+
+  twitter:
+    enabled: false
+    interval_sec: 30
+
+  reddit:
+    enabled: false
+    interval_sec: 45

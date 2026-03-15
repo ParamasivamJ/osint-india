@@ -1,0 +1,299 @@
+# config/keywords.yaml - Pruned Threat Lexicon (Reduced False Positives)
+version: "2.1"
+categories:
+  # ==================== TERRORISM & EXTREMISM ====================
+  terrorism:
+    tactics:
+      - "ied"
+      - "improvised explosive device"
+      - "suicide bomb"
+      - "suicide attack"
+      - "martyrdom operation"
+      - "hostage taking"
+      - "execution"
+      - "beheading"
+      - "terrorist"
+      - "terrorism"
+      - "attack"
+      - "attacked"
+      - "explosion"
+      - "explosions"
+      - "killing"
+      - "killed"
+      - "victim"
+      - "victims"
+      - "slain"
+      - "armed assault"
+      - "complex attack"
+      - "hijacking"
+      - "jihad"
+      - "barricade incident"
+      - "assassination"
+      - "fidayeen attack"
+    groups:
+      - "isis"
+      - "islamic state"
+      - "daesh"
+      - "al qaeda"
+      - "al shabaab"
+      - "boko haram"
+      - "taliban"
+      - "haqqani network"
+      - "lashkar-e-taiba"
+      - "jaish-e-mohammed"
+      - "hizbul mujahideen"
+      - "indian mujahideen"
+      - "tehrik-i-taliban"
+    ideology:
+      - "caliphate"
+      - "khilafah"
+      - "takfir"
+
+  # ==================== CIVIL UNREST & PROTESTS ====================
+  civil_unrest:
+    actions:
+      - "protest"
+      - "violent protest"
+      - "riot"
+      - "uprising"
+      - "insurrection"
+      - "rebellion"
+      - "arson"
+      - "vandalism"
+      - "looting"
+      - "road block"
+      - "highway block"
+      - "rail roko"
+      - "gherao"
+      - "occupation"
+    response:
+      - "curfew"
+      - "section 144"
+      - "martial law"
+      - "lathi charge"
+      - "tear gas"
+      - "police firing"
+      - "live fire"
+      - "crowd control"
+      - "crackdown"
+
+  # ==================== MILITARY & ARMED CONFLICT ====================
+  military:
+    movements:
+      - "troop movement"
+      - "deployment"
+      - "mobilization"
+      - "buildup"
+      - "escalation"
+      - "infiltration"
+      - "incursion"
+      - "invasion"
+      - "border"
+      - "conflict"
+    actions:
+      - "airstrike"
+      - "drone strike"
+      - "surgical strike"
+      - "artillery fire"
+      - "shelling"
+      - "mortar attack"
+      - "bombardment"
+      - "sniper fire"
+      - "ambush"
+      - "firefight"
+      - "gunfight"
+      - "encounter"
+      - "ceasefire violation"
+      - "border skirmish"
+      - "cordon and search"
+
+  # ==================== CYBER THREATS ====================
+  cyber:
+    actions:
+      - "hacker"
+      - "hacking"
+      - "data breach"
+      - "ransomware"
+      - "malware"
+      - "ddos"
+      - "phishing"
+    severity:
+      - "critical vulnerability"
+      - "zero day"
+      - "exploit"
+      - "cyber attack"
+
+  # ==================== WEAPONS & EXPLOSIVES ====================
+  weapons:
+    explosives:
+      - "explosive"
+      - "bomb"
+      - "Rifle"
+      - "blast" # Keep but will need strong context filtering
+      - "detonate"
+      - "c4"
+      - "semtex"
+      - "pipe bomb"
+      - "car bomb"
+      - "truck bomb"
+      - "suicide vest"
+      - "grenade"
+      - "hand grenade"
+      - "landmine"
+      - "explosives"
+      - "bombastic"
+      - "photobomb"
+
+  # ==================== CRITICAL INFRASTRUCTURE ATTACKS ====================
+  critical_infrastructure:
+    targets:
+      - "power grid"
+      - "nuclear plant"
+      - "nuclear facility"
+      - "dam"
+      - "water treatment"
+      - "contamination"
+      - "refinery"
+      - "oil pipeline"
+      - "chemical plant"
+      - "hazmat"
+    methods:
+      - "sabotage"
+      - "cyber sabotage"
+      - "arson attack"
+      - "tampering"
+
+  # ==================== POLITICAL VIOLENCE & INSTABILITY ====================
+  political_violence:
+    actions:
+      - "assassination"
+      - "targeted killing"
+      - "coup d'etat"
+      - "coup attempt"
+      - "mutiny"
+      - "insurgency"
+      - "secession"
+      - "election violence"
+      - "death squad"
+      - "extrajudicial killing"
+
+  # ==================== ORGANIZED CRIME ====================
+  organized_crime:
+    activities:
+      - "cartel"
+      - "drug cartel"
+      - "syndicate"
+      - "gang war"
+      - "extortion"
+      - "arms trafficking"
+      - "weapons smuggling"
+      - "drug trafficking"
+      - "human trafficking"
+      - "kidnapping for ransom"
+      - "ransom"
+
+  # ==================== TRANSPORTATION THREATS ====================
+  transportation:
+    threats:
+      - "hijack"
+      - "airplane hijack"
+      - "piracy"
+      - "maritime piracy"
+      - "derailment"
+      - "sabotage of rails"
+
+  # ==================== DISASTERS & EMERGENCIES ====================
+  disaster_emergency:
+    man_made:
+      - "epidemic"
+      - "pandemic"
+      - "outbreak"
+      - "biohazard"
+      - "chemical spill"
+      - "toxic leak"
+      - "radiation leak"
+      - "nuclear accident"
+      - "mass casualty"
+
+  # ==================== EXTREMIST IDEOLOGIES (Region-Specific) ====================
+  extremist_ideology:
+    primary:
+      - "khalistan"
+      - "khalistani"
+      - "referendum 2020"
+      - "sikhs for justice"
+      - "naxal"
+      - "naxalite"
+      - "maoist"
+      - "cpi maoist"
+      - "left wing extremism"
+      - "lwe"
+      - "people's liberation guerrilla army"
+      - "plga"
+
+  # ==================== EMERGING & ASYMMETRIC THREATS ====================
+  emerging_threats:
+    primary:
+      - "deepfake" # for misinformation campaigns
+      - "disinformation"
+      - "influence operation"
+      - "psyop"
+      - "hybrid warfare"
+      - "armed drone"
+      - "weaponized drone"
+      - "chemical attack"
+      - "nerve agent"
+      - "biological attack"
+      - "dirty bomb"
+
+# ==================== FALSE POSITIVE FILTER ====================
+exclusion_terms:
+  - "video game"
+  - "movie"
+  - "film"
+  - "sports"
+  - "music"
+  - "song"
+  - "art"
+  - "fiction"
+  - "gaming"
+  - "cinema"
+  - "festival"
+  - "celebration"
+  - "holiday"
+  - "wedding"
+  - "tv show"
+  - "netflix"
+  - "youtube"
+  - "tutorial"
+  - "review"
+  - "blog"
+  - "documentary"
+  - "parody"
+  - "satire"
+  - "metaphor"
+  - "figure of speech"
+  - "joke"
+  - "meme"
+  - "hint"
+  - "expose"
+  - "exposé"
+  - "speech"
+  - "address"
+  - "statement"
+  - "court"
+  - "petition"
+  - "PIL"
+  - "policy"
+  - "debate"
+  - "election"
+  - "campaign"
+  - "rally"
+  - "political"
+  - "price"
+  - "tax"
+  - "economy"
+  - "exercise"
+  - "drill"
+  - "training"
+  - "ceremony"

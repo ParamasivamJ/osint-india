@@ -1,0 +1,19 @@
+# config/processing.yaml
+# Single processing level for all sources - ensures consistent scoring
+
+batch_size: 20  # Single batch size for all processing
+max_text_length: 256
+cache_size: 500
+timeout_seconds: 30
+use_gpu: true  # Auto-detected but can be overridden
+
+# Component-specific timeouts (seconds)
+component_timeouts:
+  threat_lexicon: 5
+  context_filter: 3
+  advanced_nlp: 10
+  ai_threat_scorer: 15
+  context_analyzer: 20
+
+# Historical data settings for context analysis
+historical_data_hours: 12
