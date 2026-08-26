@@ -9,6 +9,7 @@ __pycache__/
 # Environment
 .env
 
+
 # Database Data (Docker Volumes)
 data/
 mongo_data/
@@ -21,6 +22,7 @@ logs/
 *.log
 *.json
 !config/*.json
+config/firebase_credentials.json
 !package.json
 celerybeat-schedule.*
 

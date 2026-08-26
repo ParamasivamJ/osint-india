@@ -99,13 +99,20 @@ def extract_geo_from_text(text: str) -> Optional[str]:
     if not text:
         return None
         
-    # Simple check for each known city in the text
     # Prefer longer names first to avoid 'Jammu' matching 'Jammu & Kashmir' prematurely
     sorted_keys = sorted(INDIA_GEO_MAPPING.keys(), key=len, reverse=True)
     
+    text_lower = text.lower()
     for key in sorted_keys:
-        if re.search(r'\\b' + re.escape(key) + r'\\b', text.lower()):
-            lat, lon = INDIA_GEO_MAPPING[key]
-            return f"{lat},{lon}"
+        # Use substring match with word-boundary verification
+        idx = text_lower.find(key)
+        if idx != -1:
+            # Verify it's a word boundary (not part of a larger word)
+            before_ok = (idx == 0) or not text_lower[idx - 1].isalpha()
+            after_idx = idx + len(key)
+            after_ok = (after_idx >= len(text_lower)) or not text_lower[after_idx].isalpha()
+            if before_ok and after_ok:
+                lat, lon = INDIA_GEO_MAPPING[key]
+                return f"{lat},{lon}"
             
     return None

@@ -244,6 +244,13 @@ class CascadingThreatOrchestrator:
                     final_doc["xai_explanation"] = xai_explanation
                 except Exception as e:
                     logger.warning(f"XAI generation failed for {processing_level} doc: {e}")
+
+        # Auto-populate geo_hint from text if missing
+        if not final_doc.get("geo_hint"):
+            text = self._extract_text(final_doc)
+            geo_result = extract_geo_from_text(text)
+            if geo_result:
+                final_doc["geo_hint"] = geo_result
             
         return final_doc
 

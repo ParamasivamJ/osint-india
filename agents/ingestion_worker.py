@@ -5,7 +5,8 @@ import time
 import hashlib
 import redis
 import feedparser
-from datetime import datetime
+from datetime import datetime, timezone
+from dateutil.parser import parse as dateparse
 from pathlib import Path
 
 # Configure logging
@@ -16,6 +17,7 @@ logger = logging.getLogger("ingestion-worker")
 REDIS_HOST = 'localhost'
 REDIS_PORT = 6379
 STREAM_KEY_RAW = 'stream:osint:raw'
+MAX_AGE_HOURS = 48  # Skip RSS entries older than this many hours
 
 def get_redis_client():
     """Create and return a Redis client."""
@@ -73,6 +75,19 @@ class RSSScraperAgent:
                 feed = feedparser.parse(url)
                 
                 for entry in feed.entries[:10]: # Limit to 10 latest per cycle
+                    # Date freshness check — skip entries older than MAX_AGE_HOURS
+                    published_str = entry.get('published', '')
+                    try:
+                        pub_date = dateparse(published_str)
+                        if pub_date.tzinfo is None:
+                            pub_date = pub_date.replace(tzinfo=timezone.utc)
+                        age_hours = (datetime.now(timezone.utc) - pub_date).total_seconds() / 3600
+                        if age_hours > MAX_AGE_HOURS:
+                            logger.debug(f"⏭️ Skipping stale entry ({age_hours:.0f}h old): {entry.get('title', '')[:50]}")
+                            continue
+                    except Exception:
+                        pass  # If date parsing fails, keep the entry (benefit of the doubt)
+
                     # 1. Parse Data
                     payload = {
                         "id": generate_id(entry.get('link', ''), entry.get('title', '')),
@@ -81,7 +96,7 @@ class RSSScraperAgent:
                         "title": entry.get('title', ''),
                         "text": entry.get('summary', '') or entry.get('description', ''),
                         "url": entry.get('link', ''),
-                        "published_at": entry.get('published', str(datetime.now())),
+                        "published_at": published_str or str(datetime.now()),
                         "ingested_at": datetime.now().isoformat(),
                         "metadata": json.dumps({"tags": [t.term for t in entry.get('tags', [])]}) # Redis streams store strings
                     }

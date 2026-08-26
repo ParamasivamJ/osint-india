@@ -857,22 +857,30 @@ with tabs[1]:
         for _, row in page_df.iterrows():
             score = row["threat_score"]
             
-            # Determine threat tier with professional icons
+            # Determine threat tier with professional color coding
             if score >= 7.0:
                 threat_label = "CRITICAL"
                 pill_class = "critical"
+                tier_color = "#ff3333"
+                tier_dot = "🔴"
                 expand = True
             elif score >= 4.0:
                 threat_label = "HIGH"
                 pill_class = "high"
+                tier_color = "#ffaa00"
+                tier_dot = "🟠"
                 expand = True
             elif score >= 1.5:
                 threat_label = "MEDIUM"
                 pill_class = "medium"
+                tier_color = "#00f0ff"
+                tier_dot = "🔵"
                 expand = False
             else:
                 threat_label = "LOW"
                 pill_class = "low"
+                tier_color = "#94a3b8"
+                tier_dot = "⚪"
                 expand = False
             
             # Format date — full date for each event
@@ -884,7 +892,7 @@ with tabs[1]:
             clean_title = sanitize_text(row.get('title', 'No title'))[:85]
             
             with st.expander(
-                f"[{score:.1f}] {threat_label} — {clean_title}", 
+                f"{tier_dot} [{score:.1f}] {threat_label} — {clean_title}", 
                 expanded=expand
             ):
                 col1, col2 = st.columns([3, 1])
@@ -1217,11 +1225,11 @@ with tabs[3]:
         
         # Legend
         st.markdown("""
-        <div style="display:flex;gap:16px;justify-content:center;padding:8px 0;font-size:0.8rem;">
-            <span>🔴 Critical (≥7)</span>
-            <span>🟠 High (4-7)</span>
-            <span>🔵 Moderate (2-4)</span>
-            <span>⚪ Low (<2)</span>
+        <div style="display:flex;gap:20px;justify-content:center;padding:10px 0;font-size:0.78rem;font-family:'JetBrains Mono',monospace;">
+            <span><span style="color:#ff3333;font-weight:700;font-size:1.1em">●</span> CRITICAL (≥7)</span>
+            <span><span style="color:#ffaa00;font-weight:700;font-size:1.1em">●</span> HIGH (4-7)</span>
+            <span><span style="color:#00f0ff;font-weight:700;font-size:1.1em">●</span> MODERATE (2-4)</span>
+            <span><span style="color:#94a3b8;font-weight:700;font-size:1.1em">○</span> LOW (&lt;2)</span>
         </div>
         """, unsafe_allow_html=True)
         
